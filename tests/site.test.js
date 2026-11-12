@@ -61,6 +61,9 @@ test('applyFish counts and opens only the selected family (OF-3)', () => {
   assert.equal(d.blocks[1].open, false, 'hidden ruby block force-opened');
   d.tab('all');
   assert.equal(d.els.fishcount.textContent, '2 of 5 fish matching “goby”');
+  d.els.fishq.value = 'RUBY Water'; // block summary text matches every row in the block
+  OF.applyFish();
+  assert.equal(d.els.fishcount.textContent, '3 of 5 fish matching “ruby water”');
 });
 
 test('rubyStops assigns every data stop to exactly one voyage stop (OF-6)', () => {

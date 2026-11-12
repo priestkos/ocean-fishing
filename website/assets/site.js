@@ -186,13 +186,12 @@
     Array.prototype.forEach.call(document.querySelectorAll("details.rowblock"), function (d) {
       var dfam = d.getAttribute("data-fam");
       var famOK = fam === "all" || dfam === fam;
-      var hits = 0;
+      var hits = 0, sum = ((d.querySelector("summary") || {}).textContent || "").toLowerCase();
       Array.prototype.forEach.call(d.querySelectorAll("tbody tr"), function (tr) {
         if (famOK) total++;
         var avOK = av === "all" || (tr.getAttribute("data-av") || "DSN").indexOf(av) >= 0;
         var txt = tr.textContent.toLowerCase();
-        var sum = (d.querySelector("summary") || {}).textContent || "";
-        var m = avOK && (!q || txt.indexOf(q) >= 0 || sum.toLowerCase().indexOf(q) >= 0);
+        var m = avOK && (!q || txt.indexOf(q) >= 0 || sum.indexOf(q) >= 0);
         tr.classList.toggle("hide", !m);
         if (m) { hits++; if (famOK) shown++; }
       });
