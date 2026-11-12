@@ -560,8 +560,9 @@
   }
 
   /* ----------------------------------------------------------- loop */
-  var lastT = 0, prevScroll = 0;
+  var lastT = 0, prevScroll = 0, raf = 0; // raf: the one pending frame, so show/hide never starts a second loop
   function frame(now) {
+    raf = 0;
     var dt = lastT ? Math.min((now - lastT) / 1000, 0.05) : 0.016; lastT = now;
     if (reduce) { dt = 0; }
     T += dt;
@@ -588,11 +589,11 @@
     drawLantern();
     drawVignette();
     gem.style.top = (curS * 100).toFixed(2) + "%";
-    if (!reduce && !doc.hidden) requestAnimationFrame(frame);
+    if (!reduce && !doc.hidden) raf = requestAnimationFrame(frame);
   }
-  doc.addEventListener("visibilitychange", function () { if (!doc.hidden && !reduce) { lastT = 0; requestAnimationFrame(frame); } });
+  doc.addEventListener("visibilitychange", function () { if (!doc.hidden && !reduce && !raf) { lastT = 0; raf = requestAnimationFrame(frame); } });
 
   resize(); readScroll(); curS = cur; build();
   window.addEventListener("load", function () { readScroll(); });
-  if (reduce) frame(0); else requestAnimationFrame(frame);
+  if (reduce) frame(0); else raf = requestAnimationFrame(frame);
 })();
