@@ -87,6 +87,7 @@ test('normal planner family controls, counts, targets and countdown work', () =>
     check(cards()[0].querySelectorAll('.stopcard').length === 3, 'indigo stops');
     check(cards()[1].querySelectorAll('.stopcard').length === 3, 'ruby stops');
     check(planner.querySelector('.tgt .b') && planner.querySelector('.tgt .count'), 'target bite and points');
+    check([...cards()[0].querySelectorAll('.tgt .b')].some(b => b.textContent.trim()), 'indigo bite text');
     const ruby = document.querySelector('#planfam [data-fam=ruby]');
     ruby.click();
     check(ruby.classList.contains('on') && cards().every(c => c.querySelector('.fam').textContent === 'ruby'), 'ruby filter');

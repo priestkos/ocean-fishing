@@ -76,6 +76,10 @@
     return bb;
   }
   function biteText(f) {
+    if (Array.isArray(f.bites)) { // Indigo shape: [{bait,min,max}] + best bait name
+      var e = f.bites.filter(function (x) { return x.bait === f.best; })[0];
+      return e ? e.bait + " " + e.min + "–" + e.max + "s" : "";
+    }
     var b = bestBait(f); if (!b) return "";
     var v = (f.bites || {})[b];
     if (v == null) return "";
