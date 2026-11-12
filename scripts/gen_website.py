@@ -9,8 +9,11 @@ E = lambda s: html.escape(str(s if s is not None else ""), quote=True)
 NAV = [("index.html", "Home"), ("schedules.html", "Schedule"), ("fish.html", "Fish"),
        ("rewards.html", "Rewards"), ("planner.html", "Planner"), ("notes.html", "Notes")]
 
+INT_TAG, SPEC_TAG = " <span class='tag intu'>INT</span>", " <span class='tag spec'>spectral</span>"
+
 def page(slug, title, body, blurb=""):
-    nav = "".join(f'<a href="{h}"{" class=\'on\'" if h == slug else ""}>{t}</a>' for h, t in NAV)
+    on = " class='on'"  # hoisted: a backslash inside an f-string expression needs Python 3.12+
+    nav = "".join(f'<a href="{h}"{on if h == slug else ""}>{t}</a>' for h, t in NAV)
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -119,7 +122,7 @@ def ruby_row(f):
     others = " · ".join(f'{E(k)} {E(v).replace(" - ", "–")}s' for k, v in bites.items() if best and k != best[0]) or "—"
     notes = [E(f.get("notes"))] if f.get("notes") else []
     return ("<tr data-av=\"" + "".join(t for t in ("D", "S", "N") if (f.get("avail") or {}).get(t)) + "\">"
-            f'<td><b>{E(f["name"])}</b>{" <span class=\'tag intu\'>INT</span>" if "intuition" in str(f.get("notes", "")).lower() else ""}</td>'
+            f'<td><b>{E(f["name"])}</b>{INT_TAG if "intuition" in str(f.get("notes", "")).lower() else ""}</td>'
             f'<td>{stars(f.get("stars"))}</td>'
             f'<td class="num">{E(f.get("points"))}</td>'
             f'<td class="num">{tug(f.get("tug"))}</td>'
@@ -232,7 +235,7 @@ def build_fish():
     for ri, r in enumerate(S["ruby"]):
         body = []
         for st in r["stops"]:
-            body.append(f'<div class="sub">{E(st["name"])}{" <span class=\'tag spec\'>spectral</span>" if st.get("spectral") else ""}</div>')
+            body.append(f'<div class="sub">{E(st["name"])}{SPEC_TAG if st.get("spectral") else ""}</div>')
             body.append(tbl(IND_HEAD, "".join(ruby_row(f) for f in st["fish"])))
         rblocks.append(f"""<details class="rowblock" data-fam="ruby"{" open" if ri == 0 else ""}><summary>{E(r["name"])}
           <span class="muted small">{E(r.get("stops_desc") or "")}</span></summary>
