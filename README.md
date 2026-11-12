@@ -51,6 +51,10 @@ Each cycle is 144 voyages (12 days). The patterns live in `route-pattern.json` a
 
 After a data change: `python scripts/gen_website.py`.
 
+Tests (no dependencies): `node --test tests/site.test.js tests/ocean.test.js` and
+`python -m unittest discover -s tests` (checks the committed pages match the generator).
+`tests/planner.test.js` also needs a Chromium binary (`CHROMIUM=...`).
+
 ## Sources
 
 Unofficial fan reference. **FINAL FANTASY XIV** and all game content — fish and item names, descriptions,

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Generate the Ocean Fishing website (static, offline) into website/."""
-import json, html, os, re
+import json, html, os, re, sys
 
 P = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); W = P + "/website"
+OUT = sys.argv[1] if len(sys.argv) > 1 else W  # optional output dir (tests regenerate into a temp dir)
 S = json.loads(open(W + "/assets/data.js", encoding="utf-8").read()[len("window.OF_SITE = "):].rstrip().rstrip(";"))
 E = lambda s: html.escape(str(s if s is not None else ""), quote=True)
 
@@ -355,6 +356,6 @@ def build_notes():
 PAGES = {"index.html": build_index, "schedules.html": build_schedules, "fish.html": build_fish,
          "rewards.html": build_rewards, "planner.html": build_planner, "notes.html": build_notes}
 for name, fn in PAGES.items():
-    open(W + "/" + name, "w", encoding="utf-8").write(fn())
-    print(f"  {name:18s} {os.path.getsize(W + '/' + name) / 1024:8.0f} KB")
+    open(OUT + "/" + name, "w", encoding="utf-8").write(fn())
+    print(f"  {name:18s} {os.path.getsize(OUT + '/' + name) / 1024:8.0f} KB")
 print("done")
