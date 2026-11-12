@@ -191,17 +191,16 @@
       var famOK = fam === "all" || dfam === fam;
       var hits = 0;
       Array.prototype.forEach.call(d.querySelectorAll("tbody tr"), function (tr) {
-        total++;
+        if (famOK) total++;
         var avOK = av === "all" || (tr.getAttribute("data-av") || "DSN").indexOf(av) >= 0;
         var txt = tr.textContent.toLowerCase();
         var sum = (d.querySelector("summary") || {}).textContent || "";
         var m = avOK && (!q || txt.indexOf(q) >= 0 || sum.toLowerCase().indexOf(q) >= 0);
         tr.classList.toggle("hide", !m);
-        if (m) { hits++; shown++; }
+        if (m) { hits++; if (famOK) shown++; }
       });
       d.classList.toggle("hide", !famOK || (hits === 0 && !!q));
-      if (!famOK) shown += 0;
-      if (q && hits) d.open = true;
+      if (q && hits && famOK) d.open = true;
     });
     var c = document.getElementById("fishcount");
     if (c) c.textContent = shown + " of " + total + " fish" + (q ? " matching “" + q + "”" : "");

@@ -33,3 +33,32 @@ test('biteText still formats Ruby fish (bait -> range dict)', () => {
   const f = S.ruby[0].stops[0].fish.find(x => x.name === 'Mermaid Scale');
   assert.match(OF.biteText(f), /^(Ragworm|Krill|Plump Worm) 3 - 4s$/);
 });
+
+function cls() { const s = new Set(); return { toggle: (c, on) => (on ? s.add(c) : s.delete(c)), contains: c => s.has(c) }; }
+function fishDom() {
+  const row = text => ({ textContent: text, classList: cls(), getAttribute: () => null });
+  const block = (fam, rows) => ({ fam, open: false, classList: cls(), rows: rows.map(row),
+    getAttribute() { return this.fam; }, querySelector: () => ({ textContent: fam + ' water' }),
+    querySelectorAll() { return this.rows; } });
+  const blocks = [block('indigo', ['goby', 'shark']), block('ruby', ['shrimp', 'goby', 'crab'])];
+  const els = { fishq: { value: '', addEventListener() {} }, fishcount: { textContent: '' } };
+  for (const id of ['fishtabs', 'availchips']) els[id] = { addEventListener(_, h) { this.h = h; }, querySelectorAll: () => [] };
+  const doc = { getElementById: id => els[id] || null,
+    querySelectorAll: sel => (sel === 'details.rowblock' ? blocks : []) };
+  const tab = t => els.fishtabs.h({ target: { closest: () => ({ getAttribute: () => t }) } });
+  return { doc, blocks, els, tab };
+}
+
+test('applyFish counts and opens only the selected family (OF-3)', () => {
+  const d = fishDom();
+  const { OF } = load(d.doc);
+  d.tab('indigo');
+  assert.equal(d.els.fishcount.textContent, '2 of 2 fish');
+  d.els.fishq.value = 'goby';
+  OF.applyFish();
+  assert.equal(d.els.fishcount.textContent, '1 of 2 fish matching “goby”');
+  assert.equal(d.blocks[0].open, true);
+  assert.equal(d.blocks[1].open, false, 'hidden ruby block force-opened');
+  d.tab('all');
+  assert.equal(d.els.fishcount.textContent, '2 of 5 fish matching “goby”');
+});
