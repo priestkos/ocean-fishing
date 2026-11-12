@@ -76,3 +76,13 @@ test('rubyStops assigns every data stop to exactly one voyage stop (OF-6)', () =
     for (const f of want) assert.ok(got.has(f), r.name + ': missing ' + f.name);
   }
 });
+
+test('indigoAt/rubyAt agree with scripts/route.py for 300 voyages', () => {
+  const { OF } = load();
+  const { voyages } = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/schedule-300.json'), 'utf8'));
+  assert.equal(voyages.length, 300);
+  for (const [ms, indigo, ruby] of voyages) {
+    assert.equal(OF.indigoAt(ms).label, indigo, 'indigo at ' + ms);
+    assert.equal(OF.rubyAt(ms).label, ruby, 'ruby at ' + ms);
+  }
+});
