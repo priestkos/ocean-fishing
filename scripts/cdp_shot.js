@@ -1,4 +1,4 @@
-// node _shot.js <url> <out.png> [full]
+// node scripts/cdp_shot.js <url> <out.png> [full]
 const fs = require('fs');
 const BASE = 'http://127.0.0.1:9222';
 async function main() {

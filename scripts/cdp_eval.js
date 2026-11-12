@@ -1,4 +1,4 @@
-// Minimal CDP driver: node _cdp.js <url> <js-expression-file>
+// Minimal CDP driver: node scripts/cdp_eval.js <url> <js-expression-file>
 // Opens url in the already-running headless Chrome (port 9222), evaluates the JS
 // from the given file in the page, prints the JSON result. Real DOM, real layout.
 const fs = require('fs');
