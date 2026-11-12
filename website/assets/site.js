@@ -102,7 +102,6 @@
     q("[data-next]", cd(nx));
     q("[data-nextroute]", indigoAt(nx).label);
     q("[data-nextruby]", rubyAt(nx).label);
-    q("[data-nowdep]", fam => fam);
   }
 
   /* ---------- planner ---------- */
