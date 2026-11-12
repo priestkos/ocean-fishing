@@ -53,19 +53,12 @@ def tug(n):
     except Exception: return ""
     return "❗" * n if n else "—"
 
-def rng(v):
-    if isinstance(v, list) and len(v) == 2:
-        return f"{v[0]}–{v[1]}"
-    if isinstance(v, str):
-        return v.replace(" - ", "–")
-    return str(v)
-
 def dhtext(v):
     if isinstance(v, list) and len(v) == 2:
         return f"{v[0]}" if v[0] == v[1] else f"{v[0]}–{v[1]}"
     return "—" if v is None else str(v)
 
-def avail_html(times, note=""):
+def avail_html(times):
     t = set(times or ["D", "S", "N"])
     out = []
     for k, emo, lbl in (("D", "☀️", "Day"), ("S", "🌅", "Sunset"), ("N", "🌙", "Night")):
