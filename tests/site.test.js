@@ -62,3 +62,17 @@ test('applyFish counts and opens only the selected family (OF-3)', () => {
   d.tab('all');
   assert.equal(d.els.fishcount.textContent, '2 of 5 fish matching “goby”');
 });
+
+test('rubyStops assigns every data stop to exactly one voyage stop (OF-6)', () => {
+  const { S, OF } = load();
+  assert.equal(S.ruby.length, 9);
+  for (const r of S.ruby) {
+    const stops = OF.stopsFor('ruby', { name: r.name });
+    assert.equal(stops.length, 3, r.name);
+    for (const s of stops) assert.ok(s.normal.length, r.name + ' / ' + s.name + ' has no targets');
+    const got = new Set(stops.flatMap(s => s.normal));
+    const want = r.stops.flatMap(s => s.fish);
+    assert.equal(got.size, want.length, r.name + ': fish lost or duplicated');
+    for (const f of want) assert.ok(got.has(f), r.name + ': missing ' + f.name);
+  }
+});

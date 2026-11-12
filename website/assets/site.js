@@ -41,16 +41,14 @@
     var r = (S.ruby || []).filter(function (x) { return key(x.name) === key(info.name); })[0];
     if (!r) return [];
     return (r.meta || []).map(function (m) {
-      var kw = m[0].replace(/^The /, "");
+      // "The Sirensong Sea" -> "Sirensong": matches "Open Sirensong Sea" and "Sirensong Spectral Current"
+      var kw = m[0].replace(/^The /, "").replace(/ (Sea|Island)$/, "");
       var hits = (r.stops || []).filter(function (s) { return s.name.indexOf(kw) >= 0; });
       var normal = [], spectral = [];
       hits.forEach(function (s) {
         (/Spectral Current/.test(s.name) ? spectral : normal).push.apply(
           /Spectral Current/.test(s.name) ? spectral : normal, s.fish || []);
       });
-      if (!normal.length && !spectral.length && (r.stops || []).length) {
-        normal = (r.stops[0].fish || []);
-      }
       return { name: m[0], time: m[1], normal: normal.concat(spectral), spectral: [] };
     });
   }
