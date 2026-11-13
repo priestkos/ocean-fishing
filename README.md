@@ -40,7 +40,7 @@ Each cycle is 144 voyages (12 days). The patterns live in `route-pattern.json` a
 | `website/` | The site (`assets/{data.js,site.js,ocean.js,theme.css}` — Ocean Blue & Sunshine theme) |
 | `scripts/gen_website.py` | Regenerates all six pages from `assets/data.js` |
 | `scripts/route.py` | Standalone Indigo + Ruby schedule calculator |
-| `scripts/cdp_eval.js`, `scripts/cdp_shot.js` | Evaluate JS in / screenshot a page via headless Chrome over CDP |
+| `scripts/cdp.js` | `eval <url> <expr-file>` / `shot <url> <out.png> [full]`: evaluate JS in, or screenshot, a page via a headless Chrome already listening on port 9222 |
 | `route-pattern.json`, `ruby-schedule.json` | The two patterns, machine-readable |
 | `ruby-row-times.json` | The tracker pulls the Ruby pattern was derived from |
 | `spreadsheet-routes.json`, `spreadsheet-fish.csv` | The community spreadsheet, parsed |
