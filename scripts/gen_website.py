@@ -1,11 +1,35 @@
 #!/usr/bin/env python3
 """Generate the Ocean Fishing website (static, offline) into website/."""
-import json, html, os, re, sys
+import json, html, math, os, re, sys
 
 P = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); W = P + "/website"
 OUT = sys.argv[1] if len(sys.argv) > 1 else W  # optional output dir (tests regenerate into a temp dir)
 S = json.loads(open(W + "/assets/data.js", encoding="utf-8").read()[len("window.OF_SITE = "):].rstrip().rstrip(";"))
 E = lambda s: html.escape(str(s if s is not None else ""), quote=True)
+
+def N(v, none=None):
+    """A finite number as text. Data fields that are meant to be numbers must be numbers: anything
+    else (markup, numeric strings, booleans, NaN/Infinity) stops the build. `none` renders a None."""
+    if v is None and none is not None: return none
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+        raise ValueError(f"expected a finite number, got {v!r}")
+    return str(v)
+
+RICH_TAG = re.compile(r"<(/?)(b|i)>")
+
+def rich(s):
+    """Mechanics prose may use plain <b>/<i> (no attributes); everything else is escaped as text.
+    Stray closers are escaped and unclosed tags are closed, so markup cannot leak out of its element."""
+    s, out, stack, pos = str(s), [], [], 0
+    for m in RICH_TAG.finditer(s):
+        out.append(html.escape(s[pos:m.start()], quote=False)); pos = m.end()
+        close, tag = m.groups()
+        if not close: stack.append(tag); out.append(f"<{tag}>")
+        elif stack and stack[-1] == tag: stack.pop(); out.append(f"</{tag}>")
+        else: out.append(html.escape(m.group(), quote=False))
+    out.append(html.escape(s[pos:], quote=False))
+    out.extend(f"</{t}>" for t in reversed(stack))
+    return "".join(out)
 
 NAV = [("index.html", "Home"), ("schedules.html", "Schedule"), ("fish.html", "Fish"),
        ("rewards.html", "Rewards"), ("planner.html", "Planner"), ("notes.html", "Notes")]
@@ -55,8 +79,8 @@ def tug(n):
 
 def dhtext(v):
     if isinstance(v, list) and len(v) == 2:
-        return f"{v[0]}" if v[0] == v[1] else f"{v[0]}–{v[1]}"
-    return "—" if v is None else str(v)
+        return N(v[0]) if v[0] == v[1] else f"{N(v[0])}–{N(v[1])}"
+    return "—" if v is None else N(v)
 
 def avail_html(times):
     t = set(times or ["D", "S", "N"])
@@ -75,17 +99,17 @@ IND_HEAD = ["Fish", "★", "Pts", "Tug", "Hookset", "Bait (bite seconds)", "Avai
 def indigo_row(f):
     bites = f.get("bites") or []
     best = next((b for b in bites if b.get("best")), None)
-    btxt = f'<span class="best">{E(best["bait"])}</span> {best["min"]}–{best["max"]}s' if best else "—"
-    others = " · ".join(f'{E(b["bait"])} {b["min"]}–{b["max"]}s' for b in bites if not b.get("best")) or "—"
+    btxt = f'<span class="best">{E(best["bait"])}</span> {E(N(best["min"]))}–{E(N(best["max"], "None"))}s' if best else "—"
+    others = " · ".join(f'{E(b["bait"])} {E(N(b["min"]))}–{E(N(b["max"], "None"))}s' for b in bites if not b.get("best")) or "—"
     tags = []
     if f.get("intuition"): tags.append('<span class="tag intu">INT</span>')
     if f.get("moochOnly"): tags.append('<span class="tag">mooch only</span>')
     elif f.get("mooched"): tags.append('<span class="tag">mooched</span>')
-    if f.get("bonus"): tags.append(f'<span class="tag bonus">+{f["bonus"]["pct"]}%</span>')
+    if f.get("bonus"): tags.append(f'<span class="tag bonus">+{E(N(f["bonus"]["pct"]))}%</span>')
     notes = []
     if f.get("intuition"):
-        trig = ", ".join(f'{t["count"]}× {E(t["name"])}' for t in (f.get("intuitionFish") or []))
-        notes.append(f'<b>Intuition</b> — {trig} ({f.get("intuitionDuration")}s)')
+        trig = ", ".join(f'{E(N(t["count"]))}× {E(t["name"])}' for t in (f.get("intuitionFish") or []))
+        notes.append(f'<b>Intuition</b> — {trig} ({E(N(f.get("intuitionDuration")))}s)')
     if f.get("moochable"): notes.append("Moochable")
     if f.get("moochFrom"): notes.append("Mooched from " + ", ".join(E(x) for x in f["moochFrom"]))
     if f.get("bonus"): notes.append(f'{E(f["bonus"]["name"])}: {E(f["bonus"]["req"])}')
@@ -98,7 +122,7 @@ def indigo_row(f):
             f'<td>{E(f.get("hookset"))}</td>'
             f'<td class="bait">{btxt}<div class="small muted">{others}</div></td>'
             f'<td>{avail_html(f.get("time"))}</td>'
-            f'<td class="num">{dhtext(f.get("dh"))} / {dhtext(f.get("th"))}</td>'
+            f'<td class="num">{E(dhtext(f.get("dh")))} / {E(dhtext(f.get("th")))}</td>'
             f'<td class="notes">{"<br>".join(notes) or ""}</td></tr>')
 
 def num(v):
@@ -133,16 +157,16 @@ def build_index():
     tone = {"spectral": "spectral", "sun": "sun", "sky": "sky", "muted": "muted2"}
     msgs = "".join(
         f'<div class="msg {tone.get(x.get("tone"), "")}"><h3>{E(x["name"])}</h3><ul>' +
-        "".join(f"<li>{ln}</li>" for ln in x["lines"]) + "</ul></div>" for x in m["messages"])
+        "".join(f"<li>{rich(ln)}</li>" for ln in x["lines"]) + "</ul></div>" for x in m["messages"])
     intu = S["indigo"]["intuition"]
     intu_rows = "".join(
         "<tr><td><b>" + E(i["fish"]) + "</b></td><td>" + E(i["water"]) + '</td><td class="notes">' +
-        ", ".join(f'{t["count"]}× ' + E(t["name"]) for t in i["triggers"]) +
-        '</td><td class="num">' + str(i["dur"]) + "s</td></tr>" for i in intu)
+        ", ".join(E(N(t["count"])) + "× " + E(t["name"]) for t in i["triggers"]) +
+        '</td><td class="num">' + E(N(i["dur"])) + "s</td></tr>" for i in intu)
     return page("index.html", "Ocean Fishing", f"""
 <section class="hero">
   <h1>Ocean Fishing</h1>
-  <p>{m["voyage"]}</p>
+  <p>{rich(m["voyage"])}</p>
   <div class="kpis">
     <div class="kpi live-kpi"><b data-nextroute>—</b><span>Next Indigo voyage</span></div>
     <div class="kpi live-kpi"><b data-nextruby>—</b><span>Next Ruby voyage</span></div>
@@ -159,11 +183,11 @@ def build_index():
 <div class="grid g2">{msgs}</div>
 
 <h2>Points &amp; content bonuses</h2>
-<div class="card"><p>{m["points"]}</p>
+<div class="card"><p>{rich(m["points"])}</p>
 <p class="small muted">Full list on the <a href="rewards.html">Rewards</a> page — {len(S["bonuses"])} content bonuses and {len(S["achievements"])} achievements.</p></div>
 
 <h2>Fisher's Intuition — every chain</h2>
-<p class="muted">Catch the listed common fish at that stop and the rare fish joins the pool for <b>{S["indigo"]["intuition"][0]["dur"] if intu else 60}&nbsp;s</b> or so. Indigo chains:</p>
+<p class="muted">Catch the listed common fish at that stop and the rare fish joins the pool for <b>{E(N(intu[0]["dur"])) if intu else 60}&nbsp;s</b> or so. Indigo chains:</p>
 {tbl(["Rare fish", "Where", "Trigger", "Window"], intu_rows)}
 
 <h2>Where to go next</h2>
@@ -348,7 +372,8 @@ def build_notes():
 
 PAGES = {"index.html": build_index, "schedules.html": build_schedules, "fish.html": build_fish,
          "rewards.html": build_rewards, "planner.html": build_planner, "notes.html": build_notes}
-for name, fn in PAGES.items():
-    open(OUT + "/" + name, "w", encoding="utf-8").write(fn())
+built = {name: fn() for name, fn in PAGES.items()}  # build everything first: bad data writes no page
+for name, text in built.items():
+    open(OUT + "/" + name, "w", encoding="utf-8").write(text)
     print(f"  {name:18s} {os.path.getsize(OUT + '/' + name) / 1024:8.0f} KB")
 print("done")
